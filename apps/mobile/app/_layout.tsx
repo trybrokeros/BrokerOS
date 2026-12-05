@@ -13,16 +13,6 @@ import { toastConfig } from '../components/ui/ToastConfig';
 
 const BACKGROUND_NOTIFICATION_TASK = 'BACKGROUND-NOTIFICATION-TASK';
 
-if (Platform.OS === 'android') {
-  Notifications.setNotificationChannelAsync('daily-progress', {
-    name: 'Daily Progress',
-    importance: Notifications.AndroidImportance.LOW, // Low importance = silent
-    sound: null,
-    enableVibrate: false,
-    showBadge: false,
-  }).catch(console.error);
-}
-
 TaskManager.defineTask(BACKGROUND_NOTIFICATION_TASK, async ({ data, error }) => {
   if (error) {
     console.error('Background notification error:', error);
@@ -48,9 +38,6 @@ TaskManager.defineTask(BACKGROUND_NOTIFICATION_TASK, async ({ data, error }) => 
     }
   }
 });
-
-// Register the background handler early in the app lifecycle
-Notifications.registerTaskAsync(BACKGROUND_NOTIFICATION_TASK).catch(console.error);
 
 function RootLayoutNav() {
   const { data: session, isPending } = authClient.useSession();
@@ -78,6 +65,19 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      Notifications.setNotificationChannelAsync('daily-progress', {
+        name: 'Daily Progress',
+        importance: Notifications.AndroidImportance.LOW,
+        sound: null,
+        enableVibrate: false,
+        showBadge: false,
+      }).catch(console.error);
+    }
+    Notifications.registerTaskAsync(BACKGROUND_NOTIFICATION_TASK).catch(console.error);
+  }, []);
+
   return (
     <SafeAreaProvider>
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#f8fafc' }}>

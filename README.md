@@ -4,7 +4,6 @@
 
 **The Open-Source Operating System for Enterprise Real Estate Brokerages & Channel Partner Networks.**
 
-[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![NestJS](https://img.shields.io/badge/Backend-NestJS%2011-E0234E?logo=nestjs)](apps/api/)
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js%2016-000000?logo=next.js)](apps/web/)
 [![Expo](https://img.shields.io/badge/Mobile-Expo%2054-4630EB?logo=expo)](apps/mobile/)
@@ -12,7 +11,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Turborepo](https://img.shields.io/badge/Monorepo-Turborepo-EF4444?logo=turborepo&logoColor=white)](https://turbo.build/)
 [![Docker](https://img.shields.io/badge/Docker-5%20Containers-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
-[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 
 </div>
 
@@ -20,10 +19,12 @@
 
 ## 💡 Why This Exists
 
-Most real estate CRMs are built as generic sales databases or simple contact lists. BrokerOS is designed around the way real estate brokerages operate in practice, supporting two separate business models in a single platform:
+Most real estate CRMs are built as generic contact lists that charge per seat and lock your pipeline behind rigid SaaS walls. BrokerOS gives you the entire operating system for modern real estate brokerages in software you own:
 
-- **Brokerage**: Your in-house sales team handles customer leads, schedules site visits, and closes property sales for developer projects.
-- **Channel Partner (CP)**: Your team manages an external network of real estate brokers, handles on-site visits, and tracks multi-tier commission payouts.
+- **Two business lines, one roof:** Run **Brokerage** (in-house sales selling developer inventory) and **Channel Partner (CP)** (external broker networks, field visits, and multi-tier commissions) in strict isolation.
+- **No per-seat pricing walls:** Scale your pre-sales, sales, post-sales, and external partner teams without paying extra per user.
+- **AI-native out of the box:** Automated call transcription and lead insights via Groq, AI voice calling agents bridged to PSTN carriers, and AI-assisted WhatsApp/Email/SMS outreach.
+- **Built for field + phone velocity:** Native Android sequential auto-dialer, GPS-verified site visits with selfie check-ins, and real-time approvals.
 
 ## ✨ Features
 
@@ -35,8 +36,8 @@ Most real estate CRMs are built as generic sales databases or simple contact lis
 - **AI Voice Calling & Carrier Bridge**: Run outbound voice outreach using AI voice agents connected to telephony carriers. Design conversational personas in dedicated assistant studios with dynamic lead variables (prospect name, project details, budget), conduct dual-mode test calls (in-browser WebRTC audio or live phone test calls), and stream bidirectional audio via WebSocket media gateways. Includes a comprehensive Call Logs Studio with in-browser recording playback, AI transcriptions, latency and sentiment analytics, and end-to-end conversion funnels.
 - **Lead Ad Capture & Performance Tracking**: Ingest leads in real time through verified webhooks from Meta, Instagram ads, Google Ads (Search and Performance Max), and YouTube ads. Incoming leads are automatically matched to existing records or created as new CRM prospects with full campaign, ad creative, and form attribution. Track marketing spend, cost per lead (CPL), conversions, view metrics, and impressions across Meta, Instagram, Google, and YouTube in a unified ads dashboard and also provides cross-channel comparison studios, creative asset galleries, search keyword quality scores, video retention curves, and direct bulk lead assignment or exports.
 
-### Departmental Inbox:
-- A centralized conversation hub (`/dashboard/inbox`) accessible to all 12 CRM roles, supporting real-time two-way WhatsApp, SMS, and Email conversations with automatic role-based scoping and assignment.
+### 💬 Departmental Inbox
+- A centralized conversation hub (`/dashboard/inbox`) accessible to all 14 CRM roles, supporting real-time two-way WhatsApp, SMS, and Email conversations with automatic role-based scoping and assignment.
 
 ### 🤖 Lead Management & AI
 
@@ -124,107 +125,18 @@ Each role has a dedicated dashboard with KPIs, operational tools, and permission
 
 ---
 
-## 🏗️ Architecture
-
-```
-BrokerOS/
-├── apps/
-│   ├── api/          NestJS 11 REST API + Socket.IO server
-│   │   └── src/
-│   │       ├── auth/           Better Auth session validation, roles guard, 2FA plugin
-│   │       ├── leads/          Lead lifecycle (CRUD, scoring, calls, follow-ups, GPS site visits)
-│   │       ├── bookings/       Top-level booking lifecycle, loan cases, agreements, handovers
-│   │       ├── payments/       Installment payment schedules, transaction receipts, collections
-│   │       ├── inventory/      Inventory management (projects, towers with Groq AI config, units, documents)
-│   │       ├── brokers/        Channel Partner broker network (onboarding, meetings, referrals, KYC)
-│   │       ├── approvals/      Multi-step approval engine (ApprovalRequest + FinancialApproval)
-│   │       ├── crm-telephony/  Softphone WebRTC tokens, carrier bridge, outbound lead calling
-│   │       ├── chat/           Socket.IO real-time team messaging rooms & direct chats
-│   │       ├── notifications/  In-app notifications + Expo Push SDK dispatch
-│   │       ├── dashboard/      Role-tailored performance analytics (10+ role services)
-│   │       ├── marketing/      Omnichannel outreach modules:
-│   │       │   ├── whatsapp/   Meta Cloud API, shared team inbox, flows, automations, templates
-│   │       │   ├── voice/      AI voice campaigns, WebSocket media stream gateway, carrier bridge dispatcher
-│   │       │   ├── email/      Email campaigns, departmental & team inboxes, visual drip flows
-│   │       │   ├── sms/        9-gateway SMS campaigns, departmental & team inboxes, keyword flows
-│   │       │   └── ads/        Meta, Instagram, Google, and YouTube lead webhooks & GAQL/Graph API sync
-│   │       └── lib/            Prisma ORM database module wrapper & Vercel Blob cloud storage
-│   │
-│   ├── web/          Next.js 16 (App Router) web dashboard
-│   │   ├── app/
-│   │   │   ├── login/          Authentication page with MFA TOTP challenge
-│   │   │   ├── dashboard/      Authenticated shell (role sidebar, notifications, chat widget)
-│   │   │   │   ├── inbox/      Unified departmental inbox (email, sms, whatsapp)
-│   │   │   │   ├── [12 role dirs]/ Dedicated workspaces for all 12 system roles
-│   │   │   │   └── marketing/  Marketing hub (WhatsApp, Voice, Email, SMS, Ads)
-│   │   │   └── proxy.ts        Next.js 16 route protection and role-slug verification
-│   │   ├── features/           Domain UI features (leads, inventory, brokers, approvals, security, marketing)
-│   │   ├── components/         Shared UI primitives, charts, chat, notifications
-│   │   └── lib/                Auth client, typed ApiClient, inbox scope helpers
-│   │
-│   ├── mobile/       Expo 54 (React Native) Android app
-│   │   ├── app/
-│   │   │   ├── (auth)/         Mobile login screen
-│   │   │   └── (dashboard)/    Flattened screen routes across 14 role directories
-│   │   ├── modules/
-│   │   │   └── auto-dialer/    Custom native Android module (Java/Kotlin telephony call sync)
-│   │   ├── hooks/              Auto-dialer sync hooks (useCallStatus)
-│   │   └── lib/                Better Auth Expo client, SocketContext, GPS site visit tracking
-│   │
-│   └── workers/      BullMQ async background workers (powered by Redis 7)
-│       └── src/
-│           ├── main.ts         Worker cluster bootstrap (port 3334)
-│           ├── workers.module.ts
-│           └── processors/
-│               ├── marketing-email.processor.ts    # Batch email dispatch & merge tag interpolation
-│               ├── marketing-sms.processor.ts      # Multi-gateway SMS batching & DLT compliance
-│               ├── marketing-voice.processor.ts    # Outbound AI voice batching + carrier bridge routing
-│               ├── marketing-whatsapp.processor.ts # Meta WhatsApp Cloud API dispatcher
-│               ├── scheduled-messages.processor.ts # Scheduled message scanner via @brokeros/messaging
-│               └── whatsapp/                       # Automation drips, bulk broadcasts, template syncer
-│
-├── packages/
-│   ├── prisma/       Prisma ORM schema, migrations, seed, and generated client (@brokeros/prisma)
-│   ├── storage/      Centralized Vercel Blob cloud storage wrappers (@brokeros/storage)
-│   ├── messaging/    Cross-channel message dispatch engine with atomic lock (@brokeros/messaging)
-│   ├── types/        Shared TypeScript domain interfaces and DTOs (@brokeros/types)
-│   ├── validators/   Shared Zod validation schemas for forms and API payloads (@brokeros/validators)
-│   └── constants/    Pure domain constants, enums, UI palettes, and voice normalizers (@brokeros/constants)
-│
-├── integrations/
-│   ├── voice/        AI voice platform adapters and PSTN carrier bridge (@brokeros/int-voice)
-│   ├── mail/         Email provider adapters (SES, SendGrid, Brevo, Mailchimp, Mailgun, Gmail, Outlook, Constant Contact)
-│   ├── sms/          SMS gateway adapters (Twilio, Gupshup, Sinch, AWS SNS, Bird, Infobip, Plivo, Telnyx, Vonage)
-│   ├── whatsapp/     Meta WhatsApp Cloud API client with interactive builders & HMAC verification (@brokeros/int-whatsapp)
-│   └── ads/          Lead ingestion & API sync: Meta (@brokeros/int-ads-meta) & Google (@brokeros/int-ads-google)
-│
-├── scripts/          Root deployment, database seeding, and synchronization utility scripts
-└── docker-compose.yml PostgreSQL 16 + Redis 7 + API + Workers + Web container orchestration
-```
-
----
-
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
 | --- | --- |
-| **Backend** | NestJS 11 · TypeScript · Prisma 7 · PostgreSQL |
-| **Frontend** | Next.js 16 (App Router) · React 19 · Tailwind CSS v4 · Recharts · Framer Motion |
-| **Mobile** | Expo 54 · Expo Router 6 · React Native · NativeWind |
+| **Backend API** | NestJS 11 · TypeScript · Prisma 7 · PostgreSQL 16 · Socket.IO 4 |
+| **Frontend Web** | Next.js 16 (App Router) · React 19 · Tailwind CSS v4 · Recharts · Framer Motion |
+| **Mobile App** | Expo 54 · Expo Router 6 · React Native · NativeWind · Kotlin Auto-Dialer |
 | **Auth & Security** | Better Auth (Web, Mobile, API) · RFC 6238 TOTP 2FA · Helmet · NestJS Throttler |
-| **Real-time** | Socket.IO 4 |
-| **Async Jobs** | BullMQ · Redis 7 (background campaign processors & scheduled message scanner) |
-| **Cross-Channel Dispatch** | `@brokeros/messaging` (atomic reservation engine) |
-| **File Storage** | Vercel Blob (`@brokeros/storage`) |
-| **Push Notifications** | Expo Push SDK |
-| **AI Processing** | Groq & LLM completions (call transcription, lead insights, tower generation) |
-| **AI Voice & Telephony** | Voice agent platforms (Vapi, Retell, Sarvam, Bolna, ElevenLabs, etc.) bridged to carriers (Twilio, Exotel, Vobiz, Telnyx) |
-| **Email Providers** | SendGrid · Brevo · Mailchimp · AWS SES · Mailgun · Gmail · Outlook · Constant Contact |
-| **SMS Gateways** | Twilio · Gupshup · Sinch · AWS SNS · Bird · Infobip · Plivo · Telnyx · Vonage |
-| **WhatsApp** | Meta WhatsApp Cloud API (`@brokeros/int-whatsapp`) |
-| **Ad Platforms & Lead Ingest** | Meta, Instagram, Google Ads & YouTube lead form webhooks (`@brokeros/int-ads-*`) |
-| **Maps** | Google Maps (web and mobile location verification) |
-| **Containerization** | Docker & Docker Compose |
+| **Queue & Cache** | Redis 7 · BullMQ (`@brokeros/messaging` atomic cross-channel dispatch) |
+| **Storage & Push** | Vercel Blob (`@brokeros/storage`) · Expo Push SDK · Google Maps |
+| **AI & Omnichannel** | Groq LLMs · AI Voice & PSTN Bridge · Meta WhatsApp · Email/SMS Gateways · Meta/Google Ads |
+| **Monorepo & Infra** | Turborepo · pnpm workspaces · Docker & Docker Compose |
 
 ---
 
@@ -299,6 +211,8 @@ docker compose up --build
 
 #### 1. Backend (API) & Database Setup
 
+> Ensure **PostgreSQL 16+** and **Redis 7+** are running locally and `DATABASE_URL` / `REDIS_URL` are set in your root `.env` before running migrations.
+
 ```bash
 # Generate, migrate, and seed the database
 pnpm db:generate             # Generate Prisma client
@@ -348,7 +262,7 @@ npx expo run:android
 
 ---
 
-## 📚 Dedicated Subsystem Guides
+## 📚 Documentation
 
 - 🟢 **[Backend API Guide](apps/api/README.md)**: Modules, Prisma models, Better Auth, RBAC guards, and API controllers
 - 🔵 **[Frontend Web Guide](apps/web/README.md)**: Role dashboards, Next.js proxy pattern, unified inbox, and UI components
@@ -373,10 +287,10 @@ If you discover a security vulnerability, please follow our [Security Policy](SE
 
 ## 📄 License
 
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **AGPL-3.0** - see the [LICENSE](LICENSE) file for details.
 
 ```
-MIT License · Copyright (c) 2026 Sumama Khan
+AGPL-3.0 · Copyright (c) 2026 Sumama Khan
 ```
 
 ---
