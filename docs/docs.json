@@ -11,7 +11,14 @@
     "light": "#818CF8",
     "dark": "#3730A3"
   },
-  "favicon": "/favicon.ico",
+  "logo": {
+    "light": "/images/logo.png",
+    "dark": "/images/icon-transparent.png"
+  },
+  "favicon": {
+    "light": "/images/web-app-manifest-192x192.webp",
+    "dark": "/favicon.svg"
+  },
   "navbar": {
     "links": [
       {
