@@ -4,11 +4,11 @@ import { useState, useEffect } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Lock,
   Phone,
   ArrowRight,
-  Building2,
   Loader2,
   Mail,
   Briefcase,
@@ -152,12 +152,14 @@ export default function LoginPage() {
       {/* Header Bar */}
       <header className="relative z-10 px-6 py-5 max-w-6xl w-full mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 group text-decoration-none">
-          <div className="w-8 h-8 rounded-xl bg-[var(--brand-600)] flex items-center justify-center shadow-md shadow-purple-600/20 group-hover:scale-105 transition-transform duration-200">
-            <Building2 className="w-4 h-4 text-white" strokeWidth={2.2} />
-          </div>
-          <span className="font-extrabold text-sm tracking-tight text-[var(--text-primary)]">
-            Broker<span className="text-[var(--brand-600)]">OS</span>
-          </span>
+          <Image
+            src="/brokeros-lockup-transparent.png"
+            alt="BrokerOS"
+            width={130}
+            height={23}
+            className="h-6 w-auto group-hover:scale-[1.02] transition-transform duration-200"
+            priority
+          />
         </Link>
 
         <Link

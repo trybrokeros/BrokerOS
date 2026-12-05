@@ -4,12 +4,12 @@ import { authClient } from "@/lib/auth-client";
 import { useRouter, usePathname } from "next/navigation";
 import {
   LogOut,
-  Building2,
   ChevronRight,
   ArrowLeft,
   ShieldAlert,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
@@ -118,12 +118,15 @@ export default function DashboardLayout({
         <aside className="w-64 flex-shrink-0 bg-white border-r border-slate-200/80 flex flex-col relative z-20 shadow-xs">
           {/* Sidebar Brand Header */}
           <div className="p-3 border-b border-slate-100 flex items-center justify-between">
-            <Link href="/dashboard" className="flex items-center gap-3 text-decoration-none group">
-              <div
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-sm transition-transform duration-200 group-hover:scale-105"
-                style={{ background: roleConfig.accent }}
-              >
-                <Building2 className="w-4 h-4 text-white" strokeWidth={2.2} />
+            <Link href="/dashboard" className="flex items-center gap-2.5 text-decoration-none group">
+              <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shadow-xs transition-transform duration-200 group-hover:scale-105 p-1">
+                <Image
+                  src="/brokeros-icon-transparent.png"
+                  alt="BrokerOS"
+                  width={24}
+                  height={24}
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <div className="text-xs font-extrabold tracking-tight text-[var(--text-primary)] leading-none">
