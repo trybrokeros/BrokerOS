@@ -181,7 +181,54 @@ As BrokerOS grows to include background workers, 3rd-party integrations, and new
 
 ---
 
-## Map
+## Map & Architecture
+
+```text
+BrokerOS/
+├── apps/
+│   ├── api/          NestJS 11 REST API + Socket.IO server
+│   │   └── src/
+│   │       ├── auth/           Better Auth session validation, roles guard, 2FA plugin
+│   │       ├── leads/          Lead lifecycle (CRUD, scoring, calls, follow-ups, GPS site visits)
+│   │       ├── bookings/       Top-level booking lifecycle, loan cases, agreements, handovers
+│   │       ├── payments/       Installment payment schedules, transaction receipts, collections
+│   │       ├── inventory/      Inventory management (projects, towers with Groq AI config, units, documents)
+│   │       ├── brokers/        Channel Partner broker network (onboarding, meetings, referrals, KYC)
+│   │       ├── approvals/      Multi-step approval engine (ApprovalRequest + FinancialApproval)
+│   │       ├── crm-telephony/  Softphone WebRTC tokens, carrier bridge, outbound lead calling
+│   │       ├── chat/           Socket.IO real-time team messaging rooms & direct chats
+│   │       ├── notifications/  In-app notifications + Expo Push SDK dispatch
+│   │       ├── dashboard/      Role-tailored performance analytics (10+ role services)
+│   │       ├── marketing/      Omnichannel outreach modules (whatsapp, voice, email, sms, ads)
+│   │       └── lib/            Prisma ORM database module wrapper & Vercel Blob cloud storage
+│   ├── web/          Next.js 16 (App Router) web dashboard
+│   │   ├── app/                login, dashboard (inbox, role workspaces, marketing), proxy.ts
+│   │   ├── features/           Domain UI features (leads, inventory, brokers, approvals, security, marketing)
+│   │   ├── components/         Shared UI primitives, charts, chat, notifications
+│   │   └── lib/                Auth client, typed ApiClient, inbox scope helpers
+│   ├── mobile/       Expo 54 (React Native) Android app
+│   │   ├── app/                (auth), (dashboard) across 14 role directories
+│   │   ├── modules/auto-dialer/ Custom native Android module (Java/Kotlin telephony call sync)
+│   │   ├── hooks/              Auto-dialer sync hooks (useCallStatus)
+│   │   └── lib/                Better Auth Expo client, SocketContext, GPS site visit tracking
+│   └── workers/      BullMQ async background workers (powered by Redis 7, port 3334)
+│       └── src/processors/     marketing-email, marketing-sms, marketing-voice, marketing-whatsapp, scheduled-messages, whatsapp/
+├── packages/
+│   ├── prisma/       Prisma ORM schema, migrations, seed, and generated client (@brokeros/prisma)
+│   ├── storage/      Centralized Vercel Blob cloud storage wrappers (@brokeros/storage)
+│   ├── messaging/    Cross-channel message dispatch engine with atomic lock (@brokeros/messaging)
+│   ├── types/        Shared TypeScript domain interfaces and DTOs (@brokeros/types)
+│   ├── validators/   Shared Zod validation schemas for forms and API payloads (@brokeros/validators)
+│   └── constants/    Pure domain constants, enums, UI palettes, and voice normalizers (@brokeros/constants)
+├── integrations/
+│   ├── voice/        AI voice platform adapters and PSTN carrier bridge (@brokeros/int-voice)
+│   ├── mail/         Email provider adapters (SES, SendGrid, Brevo, Mailchimp, Mailgun, Gmail, Outlook, Constant Contact)
+│   ├── sms/          SMS gateway adapters (Twilio, Gupshup, Sinch, AWS SNS, Bird, Infobip, Plivo, Telnyx, Vonage)
+│   ├── whatsapp/     Meta WhatsApp Cloud API client with interactive builders & HMAC verification (@brokeros/int-whatsapp)
+│   └── ads/          Lead ingestion & API sync: Meta (@brokeros/int-ads-meta) & Google (@brokeros/int-ads-google)
+├── scripts/          Root deployment, database seeding, and synchronization utility scripts
+└── docker-compose.yml PostgreSQL 16 + Redis 7 + API + Workers + Web container orchestration
+```
 
 - API modules (`apps/api/src/`): `auth`, `leads`, `bookings`, `payments`, `inventory`, `brokers`, `approvals`, `crm-telephony`, `chat`, `notifications`, `dashboard`, `marketing` (whatsapp, voice, email, sms, ads sub-modules).
 - Marketing API sub-modules (`apps/api/src/marketing/`):
