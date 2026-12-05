@@ -2,7 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { Building2, ShieldCheck, Lock, Layers } from "lucide-react";
+import Image from "next/image";
+import { ShieldCheck, Lock, Layers } from "lucide-react";
 
 export function LandingFooter() {
   return (
@@ -11,11 +12,14 @@ export function LandingFooter() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-12 border-b border-slate-100 text-xs">
           {/* Brand Info */}
           <div className="md:col-span-2 space-y-3">
-            <div className="flex items-center gap-2 font-extrabold text-base text-[var(--text-primary)]">
-              <div className="w-7 h-7 rounded-lg bg-[var(--brand-600)] flex items-center justify-center text-white">
-                <Building2 className="w-4 h-4" />
-              </div>
-              <span>BrokerOS Enterprise</span>
+            <div className="flex items-center gap-2">
+              <Image
+                src="/brokeros-lockup-transparent.png"
+                alt="BrokerOS Enterprise"
+                width={136}
+                height={24}
+                className="h-6 w-auto"
+              />
             </div>
             <p className="text-[var(--text-tertiary)] max-w-sm leading-relaxed">
               The mission-critical real estate operating system for property brokerages. Fourteen governed role workspaces,

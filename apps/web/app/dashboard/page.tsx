@@ -1,7 +1,8 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
-import { Building2, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ROLE_TO_ROUTE_MAP } from "@/components/dashboard/layout/role-navigation.config";
@@ -34,8 +35,14 @@ export default function DashboardOverview() {
     <div className="max-w-md mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
       {/* Brand Icon with Spinner */}
       <div className="relative mb-6">
-        <div className="w-16 h-16 rounded-4xl bg-[var(--brand-600)] flex items-center justify-center text-white shadow-lg shadow-purple-600/25">
-          <Building2 className="w-7 h-7 text-white" strokeWidth={2.2} />
+        <div className="w-16 h-16 rounded-4xl bg-white border border-purple-200/80 flex items-center justify-center shadow-lg shadow-purple-600/15 p-3">
+          <Image
+            src="/brokeros-icon-transparent.png"
+            alt="BrokerOS"
+            width={40}
+            height={40}
+            className="w-full h-full object-contain"
+          />
         </div>
         <div className="absolute -inset-2 rounded-3xl border-2 border-transparent border-t-[var(--brand-600)] animate-spin pointer-events-none" />
       </div>
