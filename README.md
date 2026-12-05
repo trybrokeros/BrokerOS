@@ -1,8 +1,12 @@
 <div align="center">
 
-# 🏢 BrokerOS
+<img src="apps/web/public/brokeros-logo.png" alt="BrokerOS Logo"/>
 
-**The Open-Source Operating System for Enterprise Real Estate Brokerages & Channel Partner Networks.**
+<p align="center" style="margin-top: 20px">
+  <p align="center">
+  The Open-Source Operating System for Enterprise Real Estate Brokerages & Channel Partner Networks.
+  </p>
+</p>
 
 [![NestJS](https://img.shields.io/badge/Backend-NestJS%2011-E0234E?logo=nestjs)](apps/api/)
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js%2016-000000?logo=next.js)](apps/web/)
@@ -15,9 +19,8 @@
 
 </div>
 
----
 
-## 💡 Why This Exists
+## <img src=".github/assets/icons/lightbulb.svg" width="19" height="19" align="absmiddle" alt="" /> Why This Exists
 
 Most real estate CRMs are built as generic contact lists that charge per seat and lock your pipeline behind rigid SaaS walls. BrokerOS gives you the entire operating system for modern real estate brokerages in software you own:
 
@@ -26,9 +29,9 @@ Most real estate CRMs are built as generic contact lists that charge per seat an
 - **AI-native out of the box:** Automated call transcription and lead insights via Groq, AI voice calling agents bridged to PSTN carriers, and AI-assisted WhatsApp/Email/SMS outreach.
 - **Built for field + phone velocity:** Native Android sequential auto-dialer, GPS-verified site visits with selfie check-ins, and real-time approvals.
 
-## ✨ Features
+## <img src=".github/assets/icons/sparkles.svg" width="19" height="19" align="absmiddle" alt="" /> Features
 
-### 📣 Marketing & Omnichannel Outreach
+### Marketing & Omnichannel Outreach
 
 - **Email Campaigns**: Create, schedule, and send targeted campaigns to filtered lead segments or CSV audiences with a rich HTML template editor and dynamic merge tags. Features an interactive pre-flight validation modal, automated trigger-based drip flows, AI message drafting and a dedicated two-way Team Inbox with conversation assignment for managing inbound replies. Includes detailed deliverability analytics tracking opens, link clicks, bounces, and lead conversions.
 - **SMS Campaigns**: Compose personalized SMS messages with live smartphone mockup previews, character and GSM segment counters, dynamic personalization tags, and an integrated URL shortener with click tracking. Includes automated keyword-triggered workflows, follow-up drip flows, AI message drafting, and a real-time two-way SMS Team Inbox for instant prospect conversations linked directly to CRM lead profiles.
@@ -36,10 +39,10 @@ Most real estate CRMs are built as generic contact lists that charge per seat an
 - **AI Voice Calling & Carrier Bridge**: Run outbound voice outreach using AI voice agents connected to telephony carriers. Design conversational personas in dedicated assistant studios with dynamic lead variables (prospect name, project details, budget), conduct dual-mode test calls (in-browser WebRTC audio or live phone test calls), and stream bidirectional audio via WebSocket media gateways. Includes a comprehensive Call Logs Studio with in-browser recording playback, AI transcriptions, latency and sentiment analytics, and end-to-end conversion funnels.
 - **Lead Ad Capture & Performance Tracking**: Ingest leads in real time through verified webhooks from Meta, Instagram ads, Google Ads (Search and Performance Max), and YouTube ads. Incoming leads are automatically matched to existing records or created as new CRM prospects with full campaign, ad creative, and form attribution. Track marketing spend, cost per lead (CPL), conversions, view metrics, and impressions across Meta, Instagram, Google, and YouTube in a unified ads dashboard and also provides cross-channel comparison studios, creative asset galleries, search keyword quality scores, video retention curves, and direct bulk lead assignment or exports.
 
-### 💬 Departmental Inbox
+### Departmental Inbox
 - A centralized conversation hub (`/dashboard/inbox`) accessible to all 14 CRM roles, supporting real-time two-way WhatsApp, SMS, and Email conversations with automatic role-based scoping and assignment.
 
-### 🤖 Lead Management & AI
+### Lead Management & AI
 
 - **Lead Ingestion & Assignment**: Capture leads automatically from digital ads, CSV file uploads, or manual entry. Leads can be assigned directly to sales executives or distributed automatically across active team members using round-robin routing.
 - **Direct Communication**: Initiate phone calls, launch WhatsApp conversations, schedule follow-ups, and coordinate on-site visits directly from the lead profile.
@@ -48,7 +51,7 @@ Most real estate CRMs are built as generic contact lists that charge per seat an
 - **AI Next-Step Recommendations**: Recommends the next best follow-up action based on recent call summaries and activity logs, with one-click automated stage progression.
 - **Activity Timeline**: A complete chronological timeline of every customer touchpoint, including call recordings, notes, scheduled visits, and stage transitions.
 
-### 👥 Team Management & Analytics
+### Team Management & Analytics
 
 - **Daily Targets & Workload Balancing**: Managers can configure daily calling targets for teams or individual executives, reassign leads on demand, and adjust project responsibilities.
 - **Backlog & Follow-Up Tracking**: Incomplete calls and missed follow-ups carry over into an executive's daily backlog, ensuring prospect inquiries are not lost.
@@ -56,31 +59,31 @@ Most real estate CRMs are built as generic contact lists that charge per seat an
 - **Goals & Team Recognition**: Set monthly performance targets for calls, scheduled visits, bookings, and closed revenue, with leaderboard recognition for top performers.
 - **Performance Dashboards**: Tailored views for executives, managers, and leadership showing conversion rates, daily activity logs, and team progress.
 
-### 📱 Mobile App & Auto-Dialer
+### Mobile App & Auto-Dialer
 
 - **Sequential Auto-Dialer**: A native Android auto-dialer module built into the mobile app, allowing pre-sales agents to work through daily lead queues without manual dialing.
 - **Automatic Call Sync**: Records call connections, durations, and logs directly to the CRM in the background via Kotlin background workers.
 - **Milestone Celebrations**: In-app recognition and achievement alerts when team members reach calling volume and performance milestones.
 
-### 🏢 Inventory & Projects
+### Inventory & Projects
 
 - **Property Hierarchy**: Organize real estate inventory across Developers, Projects, Towers, Floors, and Units for residential, commercial, and mixed-use developments.
 - **Unit Availability & History**: Monitor unit statuses in real time (Available, Blocked, Reserved, and Sold). Booking a unit locks it to prevent duplicate sales and links it directly to the customer's record.
 - **Pricing & Payment Milestones**: Manage versioned price sheets, construction-linked payment plans, and promotional offers.
 - **AI Structure Setup**: Quickly set up towers, floors, unit layouts, base prices, and commission rates using natural language prompts.
 
-### 📍 GPS-Verified Site Visits
+### GPS-Verified Site Visits
 
 - **Authentic Visit Verification**: Sales executives verify on-site customer visits by capturing live GPS coordinates and a photo at the project location, ensuring visits are genuine.
 - **Scheduling & Map View**: Coordinate prospect site visits directly from the lead profile, assign executives, and track visit locations on an interactive map.
 
-### 📑 Bookings & Post-Sales
+### Bookings & Post-Sales
 
 - **Structured Sales Pipeline**: Track converted sales smoothly through document collection, home loan processing, agreement registration, and final possession handover.
 - **Payment Schedules & Collections**: Generate milestone-based payment schedules linked to construction progress, record customer transactions, and track outstanding collections with automated reminders.
 - **Inbound Developer Commissions**: Track builder-side commissions owed to the brokerage firm for completed property sales.
 
-### 🤝 Channel Partner (CP) Operations
+### Channel Partner (CP) Operations
 
 - **Dedicated Partner Network**: Completely separate external broker operations from direct brokerage sales with strict project and lead scoping.
 - **Sourcing Management**: Onboard real estate brokers, verify KYC and RERA registrations, log GPS-verified field meetings with selfie check-ins, and manage broker performance pipelines.
@@ -88,21 +91,31 @@ Most real estate CRMs are built as generic contact lists that charge per seat an
 - **Commission Locking & Settlements**: Set flat or percentage-based commission rates per project, with structured verification and approval workflows for payouts and receipt records.
 - **AI Broker Copilot**: Analyzes recent interactions with external brokers, suggests relationship milestones, and generates professional meeting notes.
 
-### 🛡️ Approvals & Financial Workflows
+### Approvals & Financial Workflows
 
 - **Ticket-Based Approvals**: Request manager and finance approvals for price discounts, payment timeline adjustments, and refunds.
 - **In-Ticket Chat Threads**: Discuss and resolve approval requests directly inside each ticket with managers and finance teams.
 - **Financial Controls**: Multi-level review workflows for major financial decisions, commission payouts, and expense tracking.
 
-### 💬 Team Communication & Security
+### Team Communication & Security
 
 - **Role-Based Internal Chat**: Real-time team messaging allowing sales executives and managers to coordinate quickly within role boundaries.
 - **Live Notifications**: Instant updates in the web dashboard paired with mobile push notifications for urgent tasks, lead handoffs, and approval updates.
 - **Document Management**: Secure cloud storage for property brochures, RERA certificates, customer KYC files, and payment receipts.
 
+<br />
+
+## <img src=".github/assets/icons/building.svg" width="19" height="19" align="absmiddle" alt="" /> Contact us
+
+Contact us if you are interested in **Managed Team Deployment** on your brokerage's own server or a **White-Label Commercial License** (AGPL-exempt) with custom workflows for your real estate organization. You can also reach out directly at [support@sumama.me](mailto:support@sumama.me).
+
+<a href="https://cal.com/sumama-khan/brokeros"><img alt="Book us with Cal.com" src="https://cal.com/book-with-cal-dark.svg" /></a>
+
+<br />
+
 ---
 
-## 👥 Role-Based Workspaces & Dashboards
+## <img src=".github/assets/icons/users.svg" width="19" height="19" align="absmiddle" alt="" /> Role-Based Workspaces & Dashboards
 
 Each role has a dedicated dashboard with KPIs, operational tools, and permissions matching their responsibilities:
 
@@ -125,7 +138,7 @@ Each role has a dedicated dashboard with KPIs, operational tools, and permission
 
 ---
 
-## 🛠️ Tech Stack
+## <img src=".github/assets/icons/layers.svg" width="19" height="19" align="absmiddle" alt="" /> Tech Stack
 
 | Layer | Technology |
 | --- | --- |
@@ -140,7 +153,7 @@ Each role has a dedicated dashboard with KPIs, operational tools, and permission
 
 ---
 
-## 🚀 Getting Started
+## <img src=".github/assets/icons/zap.svg" width="19" height="19" align="absmiddle" alt="" /> Getting Started
 
 ### Prerequisites
 
@@ -249,7 +262,7 @@ npx expo run:android
 
 ---
 
-## 🧪 Testing Suites
+## <img src=".github/assets/icons/flask-conical.svg" width="19" height="19" align="absmiddle" alt="" /> Testing Suites
 
 | Target | Command | Technology | Scope |
 | --- | --- | --- | --- |
@@ -262,7 +275,7 @@ npx expo run:android
 
 ---
 
-## 📚 Documentation
+## <img src=".github/assets/icons/book-open.svg" width="19" height="19" align="absmiddle" alt="" /> Documentation
 
 - 🟢 **[Backend API Guide](apps/api/README.md)**: Modules, Prisma models, Better Auth, RBAC guards, and API controllers
 - 🔵 **[Frontend Web Guide](apps/web/README.md)**: Role dashboards, Next.js proxy pattern, unified inbox, and UI components
@@ -273,25 +286,21 @@ npx expo run:android
 
 ---
 
-## 🤝 Contributing
+## <img src=".github/assets/icons/git-pull-request.svg" width="19" height="19" align="absmiddle" alt="" /> Contributing
 
 We welcome contributions! Please read our [Contributing Guide](CONTRIBUTING.md) before submitting a pull request.
 
 ---
 
-## 🔒 Security
+## <img src=".github/assets/icons/lock.svg" width="19" height="19" align="absmiddle" alt="" /> Security
 
 If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) for responsible disclosure. **Do not open a public issue for security vulnerabilities.**
 
 ---
 
-## 📄 License
+## <img src=".github/assets/icons/scale.svg" width="19" height="19" align="absmiddle" alt="" /> License
 
 This project is licensed under the **AGPL-3.0** - see the [LICENSE](LICENSE) file for details.
-
-```
-AGPL-3.0 · Copyright (c) 2026 Sumama Khan
-```
 
 ---
 
