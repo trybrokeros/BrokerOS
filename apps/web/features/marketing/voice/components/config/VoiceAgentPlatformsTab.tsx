@@ -250,7 +250,7 @@ export const VoiceAgentPlatformsTab: React.FC<VoiceAgentPlatformsTabProps> = ({
               name: platform,
               badge: 'AI Voice Engine',
               description: 'Conversational voice agent engine',
-              docsUrl: 'https://brokeros.mintlify.site',
+              docsUrl: 'https://docs.trybrokeros.com',
             };
 
             return (
