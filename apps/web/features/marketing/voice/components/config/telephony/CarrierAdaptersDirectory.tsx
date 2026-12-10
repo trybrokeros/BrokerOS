@@ -33,7 +33,7 @@ export function CarrierAdaptersDirectory({
             name: prov,
             badge: 'PSTN Carrier',
             description: 'High concurrency voice carrier trunk',
-            docsUrl: 'https://brokeros.mintlify.site',
+            docsUrl: 'https://docs.trybrokeros.com',
           };
 
           return (
