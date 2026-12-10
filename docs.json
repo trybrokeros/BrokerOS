@@ -1,6 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "name": "BrokerOS",
+  "description": "Official BrokerOS documentation for real estate brokerages, developers, and channel partner teams. Learn how to set up leads, AI voice calling, GPS site visits, unit inventory, payouts, and APIs.",
   "theme": "mint",
   "styling": {
     "eyebrows": "breadcrumbs"
@@ -11,6 +12,14 @@
     "light": "#818CF8",
     "dark": "#3730A3"
   },
+  "fonts": {
+    "heading": {
+      "family": "Bricolage Grotesque"
+    },
+    "body": {
+      "family": "Bricolage Grotesque"
+    }
+  },
   "logo": {
     "light": "/images/logo.png",
     "dark": "/images/icon-transparent.png"
@@ -20,50 +29,47 @@
     "dark": "/favicon.svg"
   },
   "navbar": {
-    "links": [
-      {
-        "label": "API Reference",
-        "href": "/api-reference/overview"
-      },
-      {
-        "label": "Support",
-        "href": "https://github.com/trybrokeros/BrokerOS/discussions"
-      }
-    ],
     "primary": {
-      "type": "button",
-      "label": "Open CRM",
+      "type": "github",
       "href": "https://github.com/trybrokeros/BrokerOS"
     }
   },
   "banner": {
-    "content": "🚀 **BrokerOS Enterprise CRM & AI Voice Engine** — Built for serious real estate brokerage firms. [Explore Guides →](/overview/introduction)",
+    "content": "Welcome to the BrokerOS docs. [Start with overview →](/overview/introduction)",
     "dismissible": true
   },
   "search": {
     "prompt": "Search for Leads, Campaigns, Voice Agents, Site Visits, APIs..."
   },
   "thumbnails": {
-    "fonts": {
-      "family": "Geist"
-    }
+    "appearance": "light",
+    "fonts": {}
   },
   "seo": {
+    "indexing": "all",
     "organization": {
       "name": "BrokerOS",
-      "url": "https://brokeros.com",
-      "logo": "https://brokeros.mintlify.site/favicon.ico",
+      "url": "https://trybrokers.com",
+      "logo": "https://docs.trybrokeros.com/favicon.ico",
       "sameAs": [
-        "https://github.com/trybrokeros/brokeros",
-        "https://linkedin.com/company/brokeros"
+        "https://github.com/trybrokeros/BrokerOS",
+        "https://www.linkedin.com/company/trybrokeros",
+        "https://x.com/realsumama"
       ]
     },
     "metatags": {
-      "canonical": "https://brokeros.mintlify.site",
+      "canonical": "https://docs.trybrokeros.com",
       "og:site_name": "BrokerOS Documentation",
       "og:type": "website",
-      "twitter:site": "@brokeros",
+      "twitter:site": "@realsumama",
       "twitter:card": "summary_large_image"
+    }
+  },
+  "errors": {
+    "404": {
+      "redirect": false,
+      "title": "Page not found",
+      "description": "We could not find that page. Try searching above or head back to the [BrokerOS Overview](/overview/introduction)."
     }
   },
   "contextual": {
@@ -79,8 +85,9 @@
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/trybrokeros/brokeros",
-      "linkedin": "https://linkedin.com/company/brokeros"
+      "x": "https://x.com/realsumama",
+      "github": "https://github.com/trybrokeros/BrokerOS",
+      "linkedin": "https://www.linkedin.com/company/trybrokeros"
     }
   },
   "navigation": {
