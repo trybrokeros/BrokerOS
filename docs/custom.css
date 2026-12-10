@@ -2,6 +2,17 @@
    BrokerOS Enterprise Documentation Custom Styling
    ========================================================================== */
 
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap");
+
+body,
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+}
+
+code, pre, kbd, samp {
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
 /* ─── Global Full-Width Layout on Large Screens ──────────────────────────── */
 /* Remove 1440px (max-w-8xl) constraint so layout uses the full screen width */
 div[class*="max-w-8xl"],

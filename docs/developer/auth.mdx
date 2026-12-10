@@ -119,9 +119,9 @@ BrokerOS integrates Better Auth RFC 6238 time-based one-time passwords (TOTP) th
 
 ### Architecture & Data Model
 
-- **Database Model**: Stored in the dedicated `TwoFactor` table ([packages/prisma/schema.prisma](file:///c:/Users/Sumama/Desktop/enterprise-crm-realtors/packages/prisma/schema.prisma)), referencing `User.id` with cascade deletion. Contains encrypted secrets, hashed recovery codes, verification flags, and temporary lock counters.
-- **Server Plugin**: Configured in [apps/api/src/lib/auth.ts](file:///c:/Users/Sumama/Desktop/enterprise-crm-realtors/apps/api/src/lib/auth.ts) with `twoFactor({ issuer: 'BrokerOS' })`. Automatically intercepts `/sign-in/email`, `/sign-in/username`, and `/sign-in/phone-number`.
-- **Client Plugin**: Registered in [apps/web/lib/auth-client.ts](file:///c:/Users/Sumama/Desktop/enterprise-crm-realtors/apps/web/lib/auth-client.ts) via `twoFactorClient()`.
+- **Database Model**: Stored in the dedicated `TwoFactor` table ([packages/prisma/schema.prisma](https://github.com/trybrokeros/BrokerOS/blob/main/packages/prisma/schema.prisma)), referencing `User.id` with cascade deletion. Contains encrypted secrets, hashed recovery codes, verification flags, and temporary lock counters.
+- **Server Plugin**: Configured in [apps/api/src/lib/auth.ts](https://github.com/trybrokeros/BrokerOS/blob/main/apps/api/src/lib/auth.ts) with `twoFactor({ issuer: 'BrokerOS' })`. Automatically intercepts `/sign-in/email`, `/sign-in/username`, and `/sign-in/phone-number`.
+- **Client Plugin**: Registered in [apps/web/lib/auth-client.ts](https://github.com/trybrokeros/BrokerOS/blob/main/apps/web/lib/auth-client.ts) via `twoFactorClient()`.
 
 ### Executive Login Challenge Flow
 
@@ -147,7 +147,7 @@ sequenceDiagram
 ### In-App UI Configuration
 
 - **Path**: `Dashboard -> Admin -> Settings -> Security & Permissions`
-- **Component**: [AdminSecuritySettings.tsx](file:///c:/Users/Sumama/Desktop/enterprise-crm-realtors/apps/web/features/security/components/AdminSecuritySettings.tsx)
+- **Component**: [AdminSecuritySettings.tsx](https://github.com/trybrokeros/BrokerOS/blob/main/apps/web/features/security/components/AdminSecuritySettings.tsx)
 - **Features**: Real-time 2FA activation with password confirmation, secret key copy, 6-digit test code verification, single-use recovery backup codes display, and password-authenticated deactivation.
 
 ---
