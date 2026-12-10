@@ -8,6 +8,8 @@
   </p>
 </p>
 
+[Website](https://trybrokeros.com) ·&nbsp; [Docs](https://docs.trybrokeros.com) ·&nbsp; [API Reference](https://docs.trybrokeros.com/api-reference/overview) ·&nbsp; [MCP Server](https://trybrokeros.com/mcp-server) ·&nbsp; [Pricing & White-Label](https://trybrokeros.com/pricing)
+
 [![NestJS](https://img.shields.io/badge/Backend-NestJS%2011-E0234E?logo=nestjs)](apps/api/)
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js%2016-000000?logo=next.js)](apps/web/)
 [![Expo](https://img.shields.io/badge/Mobile-Expo%2054-4630EB?logo=expo)](apps/mobile/)
