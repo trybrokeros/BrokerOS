@@ -313,3 +313,5 @@ This project is licensed under the **AGPL-3.0** - see the [LICENSE](LICENSE) fil
 [⬆ Back to top](#-brokeros)
 
 </div>
+
+<a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives"></a>
