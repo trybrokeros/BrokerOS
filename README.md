@@ -109,7 +109,7 @@ Most real estate CRMs are built as generic contact lists that charge per seat an
 
 ## <img src=".github/assets/icons/building.svg" width="19" height="19" align="absmiddle" alt="" /> Contact us
 
-Contact us if you are interested in **Managed Team Deployment** on your brokerage's own server or a **White-Label Commercial License** (AGPL-exempt) with custom workflows for your real estate organization. You can also reach out directly at [support@sumama.me](mailto:support@sumama.me).
+Contact us if you are interested in **Managed Team Deployment** on your brokerage's own server or a **White-Label Commercial License** (AGPL-exempt) with custom workflows for your real estate organization.
 
 <a href="https://cal.com/sumama-khan/brokeros"><img alt="Book us with Cal.com" src="https://cal.com/book-with-cal-dark.svg" /></a>
 
