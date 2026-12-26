@@ -23,6 +23,7 @@ import type {
   EditScheduledEmailDto,
 } from '../dto/email-inbox.dto.js';
 import type { ProviderCredentials } from '@brokeros/types';
+import { replySubjectFor, SUBJECT_PLACEHOLDERS, threadSubject } from './email-subject.js';
 
 const EMAIL_CONVERSATION_INCLUDE = {
   agent: {
@@ -428,8 +429,26 @@ export class EmailInboxService {
       this.prisma.emailConversation.count({ where }),
     ]);
 
-    const mappedItems = items.map((item: any) => ({
+    // The messages include is reserved for the next scheduled email. Look up
+    // subjects in one batch, restricted to the visible page of legacy threads.
+    const missing = items.filter((item) => !threadSubject(item.subject)).map((item) => item.id);
+    const latest = missing.length
+      ? await this.prisma.emailMessage.findMany({
+          where: {
+            conversationId: { in: missing },
+            subject: { notIn: SUBJECT_PLACEHOLDERS, mode: 'insensitive' },
+            status: { not: 'CANCELLED' },
+          },
+          select: { conversationId: true, subject: true },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          distinct: ['conversationId'],
+        })
+      : [];
+    const subjects = new Map(latest.map((msg) => [msg.conversationId, threadSubject(msg.subject)]));
+
+    const mappedItems = items.map((item) => ({
       ...item,
+      subject: threadSubject(item.subject) ?? subjects.get(item.id) ?? threadSubject(item.messages[0]?.subject),
       nextScheduledAt: item.messages?.[0]?.scheduledAt || null,
       scheduledCount: item.messages?.length || 0,
     }));
@@ -640,11 +659,7 @@ export class EmailInboxService {
       throw new BadRequestException('Message content cannot be empty');
     }
 
-    const replySubject =
-      dto.subject ||
-      (conv.subject?.startsWith('Re:')
-        ? conv.subject
-        : `Re: ${conv.subject || 'Inquiry'}`);
+    const replySubject = replySubjectFor(dto.subject, conv.subject);
     const provider = conv.assignedProvider || 'SYSTEM_DEFAULT';
     const fromEmail = conv.assignedSenderEmail || 'sales@brokeros.com';
     const fromName =
@@ -721,37 +736,40 @@ export class EmailInboxService {
     }
 
     // Record outbound EmailMessage in thread
-    const createdMessage = await this.prisma.emailMessage.create({
-      data: {
-        conversationId,
-        direction: 'OUTBOUND',
-        senderType: 'agent',
-        senderName: fromName,
-        fromEmail,
-        toEmail: conv.contactEmail,
-        subject: replySubject,
-        bodyText: textContent,
-        bodyHtml: htmlContent,
-        status: providerMsgId ? 'DELIVERED' : 'SENT',
-        provider,
-        providerMsgId,
-        inReplyTo,
-        attachments: (dto.attachments as any) || undefined,
-        sentAt: new Date(),
-      },
-    });
+    return this.prisma.$transaction(async (tx) => {
+      const createdMessage = await tx.emailMessage.create({
+        data: {
+          conversationId,
+          direction: 'OUTBOUND',
+          senderType: 'agent',
+          senderName: fromName,
+          fromEmail,
+          toEmail: conv.contactEmail,
+          subject: replySubject,
+          bodyText: textContent,
+          bodyHtml: htmlContent,
+          status: providerMsgId ? 'DELIVERED' : 'SENT',
+          provider,
+          providerMsgId,
+          inReplyTo,
+          attachments: (dto.attachments as any) || undefined,
+          sentAt: new Date(),
+        },
+      });
 
-    // Update conversation summary
-    await this.prisma.emailConversation.update({
-      where: { id: conversationId },
-      data: {
-        lastMessageText: textContent.slice(0, 180),
-        lastMessageAt: new Date(),
-        status: 'open',
-      },
-    });
+      // Update conversation summary
+      await tx.emailConversation.update({
+        where: { id: conversationId },
+        data: {
+          subject: replySubject,
+          lastMessageText: textContent.slice(0, 180),
+          lastMessageAt: new Date(),
+          status: 'open',
+        },
+      });
 
-    return createdMessage;
+      return createdMessage;
+    });
   }
 
   /**
@@ -934,37 +952,40 @@ export class EmailInboxService {
       throw new BadRequestException('Message content cannot be empty');
     }
 
-    const replySubject =
-      dto.subject ||
-      (conv.subject?.startsWith('Re:')
-        ? conv.subject
-        : `Re: ${conv.subject || 'Inquiry'}`);
+    const replySubject = replySubjectFor(dto.subject, conv.subject);
 
     const provider = conv.assignedProvider || 'SYSTEM_DEFAULT';
     const fromEmail = conv.assignedSenderEmail || 'sales@brokeros.com';
     const fromName = senderUser?.name || conv.assignedSenderName || 'Sales Team';
 
-    const scheduledMessage = await this.prisma.emailMessage.create({
-      data: {
-        conversationId,
-        direction: 'OUTBOUND',
-        senderType: 'agent',
-        senderName: fromName,
-        fromEmail,
-        toEmail: conv.contactEmail,
-        subject: replySubject,
-        bodyText: textContent,
-        bodyHtml: htmlContent,
-        status: 'SCHEDULED',
-        provider,
-        attachments: (dto.attachments as any) || undefined,
-        scheduledAt: scheduledDate,
-        scheduledBy: senderUser?.id || null,
-        isScheduled: true,
-      },
-    });
+    return this.prisma.$transaction(async (tx) => {
+      const scheduledMessage = await tx.emailMessage.create({
+        data: {
+          conversationId,
+          direction: 'OUTBOUND',
+          senderType: 'agent',
+          senderName: fromName,
+          fromEmail,
+          toEmail: conv.contactEmail,
+          subject: replySubject,
+          bodyText: textContent,
+          bodyHtml: htmlContent,
+          status: 'SCHEDULED',
+          provider,
+          attachments: (dto.attachments as any) || undefined,
+          scheduledAt: scheduledDate,
+          scheduledBy: senderUser?.id || null,
+          isScheduled: true,
+        },
+      });
 
-    return scheduledMessage;
+      await tx.emailConversation.update({
+        where: { id: conversationId },
+        data: { subject: replySubject },
+      });
+
+      return scheduledMessage;
+    });
   }
 
   /**

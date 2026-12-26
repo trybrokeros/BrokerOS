@@ -214,7 +214,7 @@ export const EmailConversationList: React.FC<EmailConversationListProps> = ({
                   <div className="flex items-center gap-1.5 mb-0.5">
                     <Mail className="w-3 h-3 text-blue-500 shrink-0" />
                     <p className="text-[11px] font-bold text-text-primary truncate">
-                      {conv.subject || 'No Subject'}
+                      {conv.subject?.trim() || 'No Subject'}
                     </p>
                   </div>
 

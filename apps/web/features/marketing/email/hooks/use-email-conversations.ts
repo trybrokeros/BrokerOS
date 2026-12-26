@@ -5,6 +5,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { EmailConversation } from '../types/inbox';
 
+type MessageUpdate = Pick<EmailConversation, 'id' | 'subject' | 'lastMessageText' | 'lastMessageAt'>;
+
 export interface UseEmailConversationsOptions {
   department?: string;
   scope?: 'my' | 'team' | 'all';
@@ -69,11 +71,16 @@ export function useEmailConversations(options?: UseEmailConversationsOptions) {
     return Number.isNaN(t) ? 0 : t;
   };
 
-  const handleLiveConversationUpdate = useCallback((updated: EmailConversation) => {
+  const handleLiveConversationUpdate = useCallback((updated: EmailConversation | MessageUpdate) => {
     setConversations((prev) => {
+      // A send may finish after the user has switched filters or threads.
       const previous = prev.find((c) => c.id === updated.id);
+      const merged = 'contactEmail' in updated
+        ? { ...previous, ...updated }
+        : previous && { ...previous, ...updated };
+      if (!merged) return prev;
       const next = prev.filter((c) => c.id !== updated.id);
-      return [{ ...previous, ...updated }, ...next].sort((a, b) => {
+      return [merged, ...next].sort((a, b) => {
         const tA = timeOrZero(a.lastMessageAt) || timeOrZero(a.updatedAt);
         const tB = timeOrZero(b.lastMessageAt) || timeOrZero(b.updatedAt);
         return tB - tA;

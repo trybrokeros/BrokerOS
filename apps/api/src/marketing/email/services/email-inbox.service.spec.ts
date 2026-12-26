@@ -33,6 +33,7 @@ describe('EmailInboxService', () => {
     };
 
     mockPrisma = {
+      $transaction: jest.fn((write) => write(mockPrisma)),
       emailConversation: {
         findMany: jest.fn(),
         count: jest.fn(),
@@ -68,7 +69,7 @@ describe('EmailInboxService', () => {
   describe('listConversations', () => {
     it('should return paginated conversations with filters', async () => {
       mockPrisma.emailConversation.findMany.mockResolvedValue([
-        { id: 'conv-1', contactEmail: 'client@example.com' },
+        { id: 'conv-1', contactEmail: 'client@example.com', subject: 'Offer', messages: [] },
       ]);
       mockPrisma.emailConversation.count.mockResolvedValue(1);
 
@@ -82,12 +83,37 @@ describe('EmailInboxService', () => {
 
       expect(res.items).toHaveLength(1);
       expect(res.total).toBe(1);
+      expect(mockPrisma.emailMessage.findMany).not.toHaveBeenCalled();
       expect(res.totalPages).toBe(1);
       expect(mockPrisma.emailConversation.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           orderBy: [{ lastMessageAt: { sort: 'desc', nulls: 'last' } }, { updatedAt: 'desc' }],
         }),
       );
+    });
+
+    it('fills only missing subjects in one query and preserves the next scheduled preview', async () => {
+      const next = { subject: 'Reminder', scheduledAt: new Date() };
+      mockPrisma.emailConversation.findMany.mockResolvedValue([
+        { id: 'one', subject: '  ', messages: [next] },
+        { id: 'two', subject: 'Offer', messages: [] },
+        { id: 'three', subject: null, messages: [] },
+      ]);
+      mockPrisma.emailConversation.count.mockResolvedValue(3);
+      mockPrisma.emailMessage.findMany.mockResolvedValue([
+        { conversationId: 'one', subject: 'Visit confirmed' },
+      ]);
+
+      const { items } = await service.listConversations({});
+
+      expect(mockPrisma.emailMessage.findMany).toHaveBeenCalledTimes(1);
+      expect(mockPrisma.emailMessage.findMany).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({ conversationId: { in: ['one', 'three'] } }),
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        distinct: ['conversationId'],
+      }));
+      expect(items.map((item) => item.subject)).toEqual(['Visit confirmed', 'Offer', null]);
+      expect(items[0].nextScheduledAt).toBe(next.scheduledAt);
     });
   });
 
@@ -232,8 +258,29 @@ describe('EmailInboxService', () => {
       );
       expect(mockAdapter.sendBatch).toHaveBeenCalled();
       expect(mockPrisma.emailMessage.create).toHaveBeenCalled();
-      expect(mockPrisma.emailConversation.update).toHaveBeenCalled();
+      expect(mockPrisma.emailConversation.update).toHaveBeenCalledWith({
+        where: { id: 'conv-1' },
+        data: expect.objectContaining({ subject: 'Re: Price Sheet' }),
+      });
       expect(res.id).toBe('msg-out-1');
+    });
+  });
+
+  it('saves the scheduled subject without marking the message as sent', async () => {
+    mockPrisma.emailConversation.findUnique.mockResolvedValue({
+      id: 'conv-1', contactEmail: 'client@example.com', subject: null,
+    });
+    await service.scheduleMessage('conv-1', {
+      text: 'See you soon',
+      subject: '  Visit details  ',
+      scheduledAt: new Date(Date.now() + 60000).toISOString(),
+    });
+    expect(mockPrisma.emailMessage.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ subject: 'Visit details', status: 'SCHEDULED' }),
+    });
+    expect(mockPrisma.emailConversation.update).toHaveBeenCalledWith({
+      where: { id: 'conv-1' },
+      data: { subject: 'Visit details' },
     });
   });
 
