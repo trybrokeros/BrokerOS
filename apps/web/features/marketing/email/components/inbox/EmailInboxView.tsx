@@ -106,6 +106,24 @@ export const EmailInboxView: React.FC<EmailInboxViewProps> = ({
     draftReplyWithAi,
   } = useEmailMessages(activeConversation?.id || null);
 
+  const syncSubject = (message: EmailMessage | null) => {
+    const subject = message?.subject?.trim();
+    if (message && subject) {
+      const id = message.conversationId;
+      const update = message.status === 'SCHEDULED'
+        ? { id, subject }
+        : {
+            id,
+            subject,
+            lastMessageText: message.bodyText?.slice(0, 180),
+            lastMessageAt: message.sentAt || message.createdAt,
+          };
+      handleLiveConversationUpdate(update);
+      setActiveConversation((current) => current?.id === id ? { ...current, ...update } : current);
+    }
+    return message;
+  };
+
   const [editingScheduledMessage, setEditingScheduledMessage] = useState<EmailMessage | null>(null);
   const scheduledMessages = messages.filter((m) => m.status === 'SCHEDULED');
 
@@ -239,8 +257,8 @@ export const EmailInboxView: React.FC<EmailInboxViewProps> = ({
             />
 
             <EmailMessageComposer
-              onSendMessage={sendMessage}
-              onScheduleMessage={scheduleMessage}
+              onSendMessage={(payload) => sendMessage(payload).then(syncSubject)}
+              onScheduleMessage={(payload) => scheduleMessage(payload).then(syncSubject)}
               onDraftWithAi={() => draftReplyWithAi(session?.user?.name || undefined)}
               assignedProvider={activeConversation.assignedProvider}
               assignedSenderEmail={activeConversation.assignedSenderEmail}

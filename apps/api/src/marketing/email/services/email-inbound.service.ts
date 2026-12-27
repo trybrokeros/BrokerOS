@@ -6,6 +6,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../../lib/database/prisma.service.js';
 import { EmailAutomationEngineService } from '../automations/email-automation-engine.service.js';
 import { EmailAiService } from '../ai/email-ai.service.js';
+import { threadSubject } from './email-subject.js';
 import type {
   UniversalInboundEmailDto,
   SimulateInboundReplyDto,
@@ -27,7 +28,7 @@ export class EmailInboundService {
   async handleInboundEmail(dto: UniversalInboundEmailDto) {
     const fromEmail = this.cleanEmail(dto.from);
     const toEmail = this.cleanEmail(dto.to);
-    const subject = dto.subject || 'No Subject';
+    const subject = dto.subject?.trim() || 'No Subject';
     const body = dto.text || dto.html?.replace(/<[^>]*>?/gm, '') || '';
     const provider = dto.provider || 'UNIVERSAL';
     const providerMsgId = dto.messageId;
@@ -98,82 +99,85 @@ export class EmailInboundService {
 
     // 3. Sync to 2-Way Email Team Inbox (EmailConversation & EmailMessage)
     try {
-      let conversation = await this.prisma.emailConversation.findFirst({
-        where: {
-          contactEmail: { equals: fromEmail, mode: 'insensitive' },
-          isActive: true,
-        },
-      });
-
-      const contactName =
-        matchedRecipient?.name ||
-        (matchedRecipient?.lead
-          ? `${matchedRecipient.lead.firstName || ''} ${matchedRecipient.lead.lastName || ''}`.trim()
-          : null) ||
-        fromEmail.split('@')[0];
-
-      if (!conversation) {
-        conversation = await this.prisma.emailConversation.create({
-          data: {
-            contactEmail: fromEmail,
-            contactName,
-            subject: subject || 'New Inquiry',
-            leadId: matchedRecipient?.leadId || null,
-            campaignId: matchedRecipient?.campaignId || null,
-            recipientId: matchedRecipient?.id || null,
-            assignedProvider:
-              matchedRecipient?.assignedProvider ||
-              provider ||
-              'SYSTEM_DEFAULT',
-            assignedSenderEmail:
-              toEmail ||
-              matchedRecipient?.assignedSenderEmail ||
-              'sales@brokeros.com',
-            assignedSenderName:
-              matchedRecipient?.campaign?.fromName || 'Sales Team',
-            status: 'open',
-            unreadCount: 1,
-            lastMessageText: body.slice(0, 180) || 'New inbound email',
-            lastMessageAt: new Date(),
+      await this.prisma.$transaction(async (tx) => {
+        let conversation = await tx.emailConversation.findFirst({
+          where: {
+            contactEmail: { equals: fromEmail, mode: 'insensitive' },
+            isActive: true,
           },
         });
-      } else {
-        conversation = await this.prisma.emailConversation.update({
-          where: { id: conversation.id },
+
+        const contactName =
+          matchedRecipient?.name ||
+          (matchedRecipient?.lead
+            ? `${matchedRecipient.lead.firstName || ''} ${matchedRecipient.lead.lastName || ''}`.trim()
+            : null) ||
+          fromEmail.split('@')[0];
+
+        if (!conversation) {
+          conversation = await tx.emailConversation.create({
+            data: {
+              contactEmail: fromEmail,
+              contactName,
+              subject: subject || 'New Inquiry',
+              leadId: matchedRecipient?.leadId || null,
+              campaignId: matchedRecipient?.campaignId || null,
+              recipientId: matchedRecipient?.id || null,
+              assignedProvider:
+                matchedRecipient?.assignedProvider ||
+                provider ||
+                'SYSTEM_DEFAULT',
+              assignedSenderEmail:
+                toEmail ||
+                matchedRecipient?.assignedSenderEmail ||
+                'sales@brokeros.com',
+              assignedSenderName:
+                matchedRecipient?.campaign?.fromName || 'Sales Team',
+              status: 'open',
+              unreadCount: 1,
+              lastMessageText: body.slice(0, 180) || 'New inbound email',
+              lastMessageAt: new Date(),
+            },
+          });
+        } else {
+          conversation = await tx.emailConversation.update({
+            where: { id: conversation.id },
+            data: {
+              ...(!threadSubject(conversation.subject) && threadSubject(subject) ? { subject } : {}),
+              unreadCount: { increment: 1 },
+              lastMessageText: body.slice(0, 180) || 'New inbound reply',
+              lastMessageAt: new Date(),
+              status: 'open',
+              ...(matchedRecipient?.leadId && !conversation.leadId
+                ? { leadId: matchedRecipient.leadId }
+                : {}),
+              ...(matchedRecipient?.assignedProvider
+                ? { assignedProvider: matchedRecipient.assignedProvider }
+                : {}),
+              ...(toEmail ? { assignedSenderEmail: toEmail } : {}),
+            },
+          });
+        }
+
+        // Record inbound EmailMessage
+        await tx.emailMessage.create({
           data: {
-            unreadCount: { increment: 1 },
-            lastMessageText: body.slice(0, 180) || 'New inbound reply',
-            lastMessageAt: new Date(),
-            status: 'open',
-            ...(matchedRecipient?.leadId && !conversation.leadId
-              ? { leadId: matchedRecipient.leadId }
-              : {}),
-            ...(matchedRecipient?.assignedProvider
-              ? { assignedProvider: matchedRecipient.assignedProvider }
-              : {}),
-            ...(toEmail ? { assignedSenderEmail: toEmail } : {}),
+            conversationId: conversation.id,
+            direction: 'INBOUND',
+            senderType: 'contact',
+            senderName: contactName,
+            fromEmail,
+            toEmail,
+            subject,
+            bodyText: dto.text || body,
+            bodyHtml: dto.html,
+            status: 'DELIVERED',
+            provider,
+            providerMsgId,
+            inReplyTo,
+            sentAt: new Date(),
           },
         });
-      }
-
-      // Record inbound EmailMessage
-      await this.prisma.emailMessage.create({
-        data: {
-          conversationId: conversation.id,
-          direction: 'INBOUND',
-          senderType: 'contact',
-          senderName: contactName,
-          fromEmail,
-          toEmail,
-          subject,
-          bodyText: dto.text || body,
-          bodyHtml: dto.html,
-          status: 'DELIVERED',
-          provider,
-          providerMsgId,
-          inReplyTo,
-          sentAt: new Date(),
-        },
       });
     } catch (err: any) {
       this.logger.warn(

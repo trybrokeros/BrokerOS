@@ -12,6 +12,7 @@ describe('EmailInboundService', () => {
 
   beforeEach(() => {
     mockPrisma = {
+      $transaction: jest.fn((write) => write(mockPrisma)),
       campaignRecipient: {
         findFirst: jest.fn(),
       },
@@ -84,6 +85,26 @@ describe('EmailInboundService', () => {
       expect(result.inboundId).toBe('inbound-1');
       expect(result.matchedRecipientId).toBe('rec-1');
     });
+
+    it.each([null, '  ', 'No Subject', 'New Inquiry', 'Existing title'])(
+      'fills only missing inbox subjects (previously %p)',
+      async (subject) => {
+        mockPrisma.emailConversation.findFirst.mockResolvedValue({ id: 'conv-1', subject });
+        mockAutomationEngine.processInboundReply.mockResolvedValue({ actionsExecuted: [] });
+
+        await service.handleInboundEmail({
+          from: 'client@example.com',
+          to: 'agent@example.com',
+          subject: '  Request for details ',
+          text: 'Can you send the plans?',
+        });
+
+        const update = mockPrisma.emailConversation.update.mock.calls[0][0];
+        expect(update.data.subject).toBe(
+          subject === 'Existing title' ? undefined : 'Request for details',
+        );
+      },
+    );
 
     it('should update existing conversation if found', async () => {
       mockPrisma.campaignRecipient.findFirst.mockResolvedValue(null);
