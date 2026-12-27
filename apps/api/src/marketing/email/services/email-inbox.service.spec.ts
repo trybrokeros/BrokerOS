@@ -284,6 +284,60 @@ describe('EmailInboxService', () => {
     });
   });
 
+  it('syncs the conversation subject when editing a scheduled message subject', async () => {
+    mockPrisma.emailMessage.findUnique = jest.fn().mockResolvedValue({
+      id: 'msg-sched-1',
+      conversationId: 'conv-1',
+      status: 'SCHEDULED',
+      subject: 'Old Subject',
+    });
+    mockPrisma.emailMessage.update = jest.fn().mockResolvedValue({
+      id: 'msg-sched-1',
+      conversationId: 'conv-1',
+      status: 'SCHEDULED',
+      subject: 'Updated Visit',
+    });
+
+    await service.editScheduledMessage('msg-sched-1', {
+      subject: '  Updated Visit  ',
+    });
+
+    expect(mockPrisma.emailMessage.update).toHaveBeenCalledWith({
+      where: { id: 'msg-sched-1' },
+      data: { subject: 'Updated Visit' },
+    });
+    expect(mockPrisma.emailConversation.update).toHaveBeenCalledWith({
+      where: { id: 'conv-1' },
+      data: { subject: 'Updated Visit' },
+    });
+  });
+
+  it('reverts the conversation subject to the previous message when cancelling a scheduled email', async () => {
+    mockPrisma.emailMessage.findUnique = jest.fn().mockResolvedValue({
+      id: 'msg-sched-1',
+      conversationId: 'conv-1',
+      status: 'SCHEDULED',
+      subject: 'Scheduled Follow-up',
+    });
+    mockPrisma.emailMessage.update = jest.fn().mockResolvedValue({
+      id: 'msg-sched-1',
+      status: 'CANCELLED',
+    });
+    mockPrisma.emailConversation.findUnique.mockResolvedValue({
+      subject: 'Scheduled Follow-up',
+    });
+    mockPrisma.emailMessage.findFirst.mockResolvedValue({
+      subject: 'Price Sheet',
+    });
+
+    await service.cancelScheduledMessage('msg-sched-1');
+
+    expect(mockPrisma.emailConversation.update).toHaveBeenCalledWith({
+      where: { id: 'conv-1' },
+      data: { subject: 'Price Sheet' },
+    });
+  });
+
   describe('updateStatus, assignAgent, markRead', () => {
     it('should update status', async () => {
       mockPrisma.emailConversation.update.mockResolvedValue({

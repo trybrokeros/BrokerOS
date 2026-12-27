@@ -67,7 +67,7 @@ export class EmailInboxService {
     private readonly prisma: PrismaService,
     private readonly integrationsService: EmailIntegrationsService,
     private readonly aiService: EmailAiService,
-  ) {}
+  ) { }
 
   /**
    * Auto-provision uncontacted leads and brokers who possess an email address
@@ -434,21 +434,21 @@ export class EmailInboxService {
     const missing = items.filter((item) => !threadSubject(item.subject)).map((item) => item.id);
     const latest = missing.length
       ? await this.prisma.emailMessage.findMany({
-          where: {
-            conversationId: { in: missing },
-            subject: { notIn: SUBJECT_PLACEHOLDERS, mode: 'insensitive' },
-            status: { not: 'CANCELLED' },
-          },
-          select: { conversationId: true, subject: true },
-          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-          distinct: ['conversationId'],
-        })
+        where: {
+          conversationId: { in: missing },
+          subject: { notIn: SUBJECT_PLACEHOLDERS, mode: 'insensitive' },
+          status: { not: 'CANCELLED' },
+        },
+        select: { conversationId: true, subject: true },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        distinct: ['conversationId'],
+      })
       : [];
     const subjects = new Map(latest.map((msg) => [msg.conversationId, threadSubject(msg.subject)]));
 
     const mappedItems = items.map((item) => ({
       ...item,
-      subject: threadSubject(item.subject) ?? subjects.get(item.id) ?? threadSubject(item.messages[0]?.subject),
+      subject: threadSubject(item.subject) ?? subjects.get(item.id) ?? threadSubject(item.messages?.[0]?.subject),
       nextScheduledAt: item.messages?.[0]?.scheduledAt || null,
       scheduledCount: item.messages?.length || 0,
     }));
@@ -648,11 +648,11 @@ export class EmailInboxService {
       dto.html?.trim() ||
       (textContent
         ? textContent
-            .split('\n')
-            .map(
-              (p) => `<p style="margin:0 0 12px 0;line-height:1.5;">${p}</p>`,
-            )
-            .join('')
+          .split('\n')
+          .map(
+            (p) => `<p style="margin:0 0 12px 0;line-height:1.5;">${p}</p>`,
+          )
+          .join('')
         : '');
 
     if (!textContent && !htmlContent) {
@@ -885,10 +885,10 @@ export class EmailInboxService {
 
     const projectInfo = conv.lead?.interestedProject
       ? {
-          name: conv.lead.interestedProject.name,
-          city: conv.lead.interestedProject.city || undefined,
-          description: conv.lead.interestedProject.description || undefined,
-        }
+        name: conv.lead.interestedProject.name,
+        city: conv.lead.interestedProject.city || undefined,
+        description: conv.lead.interestedProject.description || undefined,
+      }
       : null;
 
     const latestSubject =
@@ -943,9 +943,9 @@ export class EmailInboxService {
       dto.html?.trim() ||
       (textContent
         ? textContent
-            .split('\n')
-            .map((p) => `<p style="margin:0 0 12px 0;line-height:1.5;">${p}</p>`)
-            .join('')
+          .split('\n')
+          .map((p) => `<p style="margin:0 0 12px 0;line-height:1.5;">${p}</p>`)
+          .join('')
         : '');
 
     if (!textContent && !htmlContent) {
@@ -1031,7 +1031,8 @@ export class EmailInboxService {
     }
 
     const data: any = {};
-    if (dto.subject !== undefined) data.subject = dto.subject;
+    const nextSubject = dto.subject !== undefined ? threadSubject(dto.subject) : null;
+    if (dto.subject !== undefined) data.subject = nextSubject ?? dto.subject.trim();
     if (dto.text !== undefined) data.bodyText = dto.text;
     if (dto.html !== undefined) data.bodyHtml = dto.html;
     if (dto.attachments !== undefined) data.attachments = dto.attachments as any;
@@ -1044,9 +1045,20 @@ export class EmailInboxService {
       data.scheduledAt = scheduledDate;
     }
 
-    return this.prisma.emailMessage.update({
-      where: { id: messageId },
-      data,
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.emailMessage.update({
+        where: { id: messageId },
+        data,
+      });
+
+      if (nextSubject) {
+        await tx.emailConversation.update({
+          where: { id: msg.conversationId },
+          data: { subject: nextSubject },
+        });
+      }
+
+      return updated;
     });
   }
 
@@ -1059,9 +1071,39 @@ export class EmailInboxService {
       throw new NotFoundException(`Scheduled Email message #${messageId} not found`);
     }
 
-    return this.prisma.emailMessage.update({
-      where: { id: messageId },
-      data: { status: 'CANCELLED' },
+    return this.prisma.$transaction(async (tx) => {
+      const cancelled = await tx.emailMessage.update({
+        where: { id: messageId },
+        data: { status: 'CANCELLED' },
+      });
+
+      const cancelledSubject = threadSubject(msg.subject);
+      if (cancelledSubject) {
+        const conv = await tx.emailConversation.findUnique({
+          where: { id: msg.conversationId },
+          select: { subject: true },
+        });
+
+        if (threadSubject(conv?.subject) === cancelledSubject) {
+          const latest = await tx.emailMessage.findFirst({
+            where: {
+              conversationId: msg.conversationId,
+              id: { not: messageId },
+              status: { not: 'CANCELLED' },
+              subject: { notIn: SUBJECT_PLACEHOLDERS, mode: 'insensitive' },
+            },
+            select: { subject: true },
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          });
+
+          await tx.emailConversation.update({
+            where: { id: msg.conversationId },
+            data: { subject: threadSubject(latest?.subject) },
+          });
+        }
+      }
+
+      return cancelled;
     });
   }
 

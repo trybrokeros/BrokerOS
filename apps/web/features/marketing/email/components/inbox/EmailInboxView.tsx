@@ -124,6 +124,26 @@ export const EmailInboxView: React.FC<EmailInboxViewProps> = ({
     return message;
   };
 
+  const handleCancelScheduledMessage = async (messageId: string) => {
+    const cancelled = messages.find((m) => m.id === messageId);
+    await cancelScheduledMessage(messageId);
+    if (
+      cancelled &&
+      activeConversation?.id === cancelled.conversationId &&
+      cancelled.subject?.trim() &&
+      activeConversation.subject?.trim() === cancelled.subject.trim()
+    ) {
+      const remaining = [...messages]
+        .reverse()
+        .find((m) => m.id !== messageId && m.status !== 'CANCELLED' && m.subject?.trim());
+      const nextSubject = remaining?.subject?.trim() || null;
+      handleLiveConversationUpdate({ id: activeConversation.id, subject: nextSubject });
+      setActiveConversation((current) =>
+        current?.id === activeConversation.id ? { ...current, subject: nextSubject } : current,
+      );
+    }
+  };
+
   const [editingScheduledMessage, setEditingScheduledMessage] = useState<EmailMessage | null>(null);
   const scheduledMessages = messages.filter((m) => m.status === 'SCHEDULED');
 
@@ -245,7 +265,7 @@ export const EmailInboxView: React.FC<EmailInboxViewProps> = ({
               loading={messagesLoading}
               onSendNow={sendScheduledMessageNow}
               onEdit={(msg) => setEditingScheduledMessage(msg)}
-              onCancel={cancelScheduledMessage}
+              onCancel={handleCancelScheduledMessage}
             />
 
             <ScheduledMessagesDock
@@ -253,7 +273,7 @@ export const EmailInboxView: React.FC<EmailInboxViewProps> = ({
               channel="email"
               onSendNow={sendScheduledMessageNow}
               onEdit={(msg) => setEditingScheduledMessage(msg)}
-              onCancel={cancelScheduledMessage}
+              onCancel={handleCancelScheduledMessage}
             />
 
             <EmailMessageComposer
@@ -284,11 +304,12 @@ export const EmailInboxView: React.FC<EmailInboxViewProps> = ({
                 }
                 recipientTarget={activeConversation.contactEmail}
                 onSchedule={async (payload) => {
-                  await editScheduledMessage(editingScheduledMessage.id, {
+                  const updated = await editScheduledMessage(editingScheduledMessage.id, {
                     text: payload.text,
                     subject: payload.subject,
                     scheduledAt: payload.scheduledAt,
                   });
+                  syncSubject(updated);
                   setEditingScheduledMessage(null);
                 }}
               />
